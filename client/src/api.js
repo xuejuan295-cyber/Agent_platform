@@ -1,10 +1,11 @@
 async function request(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
   const response = await fetch(path, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
     ...options,
+    headers,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -28,9 +29,43 @@ export const api = {
     request(`/api/agents/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deleteAgent: (id) => request(`/api/agents/${id}`, { method: "DELETE" }),
 
+  listKnowledgeBases: () => request("/api/knowledge-bases"),
+  createKnowledgeBase: (body) =>
+    request("/api/knowledge-bases", { method: "POST", body: JSON.stringify(body) }),
+  getKnowledgeBase: (id) => request(`/api/knowledge-bases/${id}`),
+  updateKnowledgeBase: (id, body) =>
+    request(`/api/knowledge-bases/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  deleteKnowledgeBase: (id) =>
+    request(`/api/knowledge-bases/${id}`, { method: "DELETE" }),
+  pasteDocument: (kbId, body) =>
+    request(`/api/knowledge-bases/${kbId}/documents`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  uploadDocument: (kbId, formData) =>
+    request(`/api/knowledge-bases/${kbId}/documents/upload`, {
+      method: "POST",
+      body: formData,
+    }),
+  deleteDocument: (id) =>
+    request(`/api/knowledge-documents/${id}`, { method: "DELETE" }),
+
+  listTeams: () => request("/api/teams"),
+  createTeam: (body) =>
+    request("/api/teams", { method: "POST", body: JSON.stringify(body) }),
+  updateTeam: (id, body) =>
+    request(`/api/teams/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  deleteTeam: (id) => request(`/api/teams/${id}`, { method: "DELETE" }),
+
   listConversations: (agentId) => request(`/api/agents/${agentId}/conversations`),
   createConversation: (agentId) =>
     request(`/api/agents/${agentId}/conversations`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  listTeamConversations: (teamId) => request(`/api/teams/${teamId}/conversations`),
+  createTeamConversation: (teamId) =>
+    request(`/api/teams/${teamId}/conversations`, {
       method: "POST",
       body: JSON.stringify({}),
     }),
@@ -78,6 +113,10 @@ export async function streamChat(conversationId, content, handlers) {
       }
       if (event === "user") handlers.onUser?.(parsed);
       if (event === "delta") handlers.onDelta?.(parsed);
+      if (event === "tool") handlers.onTool?.(parsed);
+      if (event === "citations") handlers.onCitations?.(parsed);
+      if (event === "speaker") handlers.onSpeaker?.(parsed);
+      if (event === "member_done") handlers.onMemberDone?.(parsed);
       if (event === "done") handlers.onDone?.(parsed);
       if (event === "error") handlers.onError?.(parsed);
     }

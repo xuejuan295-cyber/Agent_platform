@@ -8,19 +8,27 @@ const emptyAgentForm = {
   name: "",
   systemPrompt: "你是一个乐于助人的智能助手。",
   modelConfigId: "",
+  knowledgeBaseId: "",
+  toolsEnabled: true,
 };
 
 const models = ref([]);
 const agents = ref([]);
+const knowledgeBases = ref([]);
 const form = reactive({ ...emptyAgentForm });
 const editingId = ref(null);
 const error = ref("");
 const saving = ref(false);
 
 async function reload() {
-  const [nextModels, nextAgents] = await Promise.all([api.listModels(), api.listAgents()]);
+  const [nextModels, nextAgents, nextBases] = await Promise.all([
+    api.listModels(),
+    api.listAgents(),
+    api.listKnowledgeBases(),
+  ]);
   models.value = nextModels;
   agents.value = nextAgents;
+  knowledgeBases.value = nextBases;
   if (!form.modelConfigId) {
     form.modelConfigId = nextModels[0]?.id || "";
   }
@@ -37,6 +45,8 @@ function startEdit(agent) {
   form.name = agent.name;
   form.systemPrompt = agent.systemPrompt;
   form.modelConfigId = agent.modelConfigId;
+  form.knowledgeBaseId = agent.knowledgeBaseId || "";
+  form.toolsEnabled = agent.toolsEnabled !== false;
   error.value = "";
 }
 
@@ -45,6 +55,8 @@ function resetForm() {
   form.name = emptyAgentForm.name;
   form.systemPrompt = emptyAgentForm.systemPrompt;
   form.modelConfigId = models.value[0]?.id || "";
+  form.knowledgeBaseId = "";
+  form.toolsEnabled = true;
 }
 
 async function onSubmit() {
@@ -83,7 +95,7 @@ async function onDelete(id) {
     <header class="page-header">
       <div>
         <h1>智能体</h1>
-        <p>为每个智能体设置名称、系统提示词，并选择一个已配置的模型。</p>
+        <p>设置名称、系统提示词和模型。可以开启工具调用，并绑定一个知识库。</p>
       </div>
     </header>
 
@@ -102,6 +114,19 @@ async function onDelete(id) {
               {{ model.displayName }}（{{ model.modelId }}）
             </option>
           </select>
+        </label>
+        <label>
+          知识库
+          <select name="knowledgeBaseId" v-model="form.knowledgeBaseId">
+            <option value="">不使用知识库</option>
+            <option v-for="item in knowledgeBases" :key="item.id" :value="item.id">
+              {{ item.name }}
+            </option>
+          </select>
+        </label>
+        <label class="checkbox">
+          <input name="toolsEnabled" type="checkbox" v-model="form.toolsEnabled" />
+          允许调用工具（当前时间、计算器、文本统计）
         </label>
         <label>
           系统提示词
@@ -130,6 +155,10 @@ async function onDelete(id) {
             <div>
               <strong>{{ agent.name }}</strong>
               <p class="muted">模型：{{ agent.modelDisplayName }}</p>
+              <p class="muted">
+                工具：{{ agent.toolsEnabled ? "已开启" : "已关闭" }}
+                · 知识库：{{ agent.knowledgeBaseName || "未绑定" }}
+              </p>
               <p class="muted clamp">{{ agent.systemPrompt || "未设置系统提示词" }}</p>
             </div>
             <div class="row-actions">
