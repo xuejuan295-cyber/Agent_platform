@@ -287,6 +287,71 @@ button.danger {
   text-align: center;
 }
 
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.checkbox input {
+  width: auto;
+}
+
+.field-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.kb-detail {
+  margin-top: 18px;
+  display: grid;
+  gap: 16px;
+}
+
+.kb-detail h3 {
+  margin: 0 0 8px;
+}
+
+.member-order {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.member-order li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+
+.trace {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(31, 111, 91, 0.08);
+  font-size: 13px;
+}
+
+.trace.citation {
+  background: rgba(180, 120, 40, 0.1);
+}
+
+.trace strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.trace-item + .trace-item {
+  margin-top: 8px;
+}
+
+.trace-item p {
+  margin: 4px 0 0;
+}
+
 @media (max-width: 900px) {
   .app,
   .grid-2,
