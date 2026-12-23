@@ -13,14 +13,16 @@
 
 ## 环境
 
-- Node.js 22 或更高版本（使用内置 SQLite）
+- Python 3.11 或更高版本
+- Node.js 18 或更高版本（用于构建 Vue 3 前端）
 
 ## 运行
 
 ```bash
+python3 -m pip install -r requirements.txt
 npm install
 npm run build
-npm start
+python3 -m backend.app
 ```
 
 浏览器打开 [http://127.0.0.1:3000](http://127.0.0.1:3000)。
@@ -28,7 +30,14 @@ npm start
 开发时可分别启动后端和前端：
 
 ```bash
+python3 -m pip install -r requirements.txt
 npm install
+python3 -m backend.app
+```
+
+另开一个终端：
+
+```bash
 npm run dev
 ```
 
@@ -54,7 +63,7 @@ npm run dev
 如果暂时没有真实模型密钥，可以启动仓库自带的 OpenAI 兼容模拟服务：
 
 ```bash
-npm run mock
+python3 -m backend.mock_openai
 ```
 
 模拟服务监听 `http://127.0.0.1:8787/v1`。在模型配置中填写：
@@ -64,10 +73,14 @@ npm run mock
 - API 密钥：任意非空字符串，例如 `mock-key`
 - 模型 ID：`mock-model`
 
-然后执行 `npm run build && npm start`，或使用 `npm run demo` 同时启动模拟服务和应用（需已完成 `npm run build`）。
+然后执行前端构建并启动应用，或使用下面的命令同时启动模拟服务和应用（需已完成 `npm run build`）：
+
+```bash
+python3 scripts/demo.py
+```
 
 ## 技术栈
 
-- 前端：React + Vite
-- 后端：Express
-- 数据库：SQLite（Node.js 内置 `node:sqlite`）
+- 前端：Vue 3 + Vite
+- 后端：Python（FastAPI）
+- 数据库：SQLite
